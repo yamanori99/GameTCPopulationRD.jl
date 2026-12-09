@@ -45,6 +45,16 @@ pkg> add https://github.com/yamanori99/GameTCPopulationRD.jl#v1.0.0
 julia> using GameTCPopulationRD
 ```
 
+ひとつの作業で版を固定したい場合 (結果を再現する場合など) は、プロジェクト環境に入れる。作業フォルダで `julia` を起動して Pkg モードに入り、そのフォルダを有効にしてから追加する。
+
+```julia-repl
+pkg> activate .
+
+pkg> add https://github.com/yamanori99/GameTCPopulationRD.jl#v1.0.0
+```
+
+フォルダに `Project.toml` と `Manifest.toml` ができる。次からは、そのフォルダで `julia --project=.` と起動すれば、同じ版を使える。
+
 ## 基本的な使い方
 
 ```julia

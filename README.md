@@ -52,6 +52,16 @@ Either way, the package goes into the active environment (by default your global
 julia> using GameTCPopulationRD
 ```
 
+To keep the version fixed for one piece of work (for example, to reproduce results), install it into a project environment instead. Start `julia` in your working folder, enter Pkg mode, and activate that folder before adding:
+
+```julia-repl
+pkg> activate .
+
+pkg> add https://github.com/yamanori99/GameTCPopulationRD.jl#v1.0.0
+```
+
+This writes `Project.toml` and `Manifest.toml` in the folder. Next time, start Julia there with `julia --project=.` to use the same versions.
+
 ## Basic use
 
 ```julia
