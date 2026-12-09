@@ -1,3 +1,6 @@
-# xcode-27: macOS runner label (see DistSSHQueue.jl).
-self-hosted-runner:
-  labels: [xcode-27]
+# xcode-27 is a GitHub-hosted runner label (runner-images); actionlint's
+# label catalog may lag the docs.
+paths:
+  .github/workflows/CI.yml:
+    ignore:
+      - 'label "xcode-27" is unknown'
