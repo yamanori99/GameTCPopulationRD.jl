@@ -32,14 +32,24 @@ TwoPopulationGame  →  SimulationConfig(initial_state)  →  run_simulation
 
 Julia 1.13 or later ([install guide](docs/install_julia.md)).
 
-```julia
-using Pkg; Pkg.add(url = "https://github.com/yamanori99/GameTCPopulationRD.jl", rev = "v1.0.0")
+Run `julia` in a terminal to start the Julia REPL, then enter at the `julia>` prompt:
+
+```julia-repl
+julia> using Pkg
+
+julia> Pkg.add(url = "https://github.com/yamanori99/GameTCPopulationRD.jl", rev = "v1.0.0")
 ```
 
-or, in Pkg mode (press `]`):
+Or press `]` at the `julia>` prompt to enter Pkg mode (the prompt changes to `pkg>`), enter the line below, and press Backspace to return:
 
 ```julia-repl
 pkg> add https://github.com/yamanori99/GameTCPopulationRD.jl#v1.0.0
+```
+
+Either way, the package goes into the active environment (by default your global environment, `@v1.13`). Check that it loads:
+
+```julia-repl
+julia> using GameTCPopulationRD
 ```
 
 ## Basic use

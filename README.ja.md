@@ -25,14 +25,24 @@ TwoPopulationGame  →  SimulationConfig(initial_state)  →  run_simulation
 
 Julia 1.13 以上が必要 ([インストール手順](docs/install_julia.ja.md))。
 
-```julia
-using Pkg; Pkg.add(url = "https://github.com/yamanori99/GameTCPopulationRD.jl", rev = "v1.0.0")
+ターミナルで `julia` を実行して Julia の REPL を起動し、`julia>` プロンプトで次を入力する。
+
+```julia-repl
+julia> using Pkg
+
+julia> Pkg.add(url = "https://github.com/yamanori99/GameTCPopulationRD.jl", rev = "v1.0.0")
 ```
 
-または、Pkg モード (`]` を押す) で次のようにする。
+または、`julia>` プロンプトで `]` を押して Pkg モードに入り (プロンプトが `pkg>` に変わる)、次を入力する。Backspace で `julia>` に戻る。
 
 ```julia-repl
 pkg> add https://github.com/yamanori99/GameTCPopulationRD.jl#v1.0.0
+```
+
+どちらの方法でも、パッケージは有効な環境 (既定ではグローバル環境 `@v1.13`) に入る。読み込めることを確かめる。
+
+```julia-repl
+julia> using GameTCPopulationRD
 ```
 
 ## 基本的な使い方
