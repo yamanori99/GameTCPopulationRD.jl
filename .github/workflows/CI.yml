@@ -21,20 +21,19 @@ permissions:
 
 jobs:
   test:
-    name: Pkg.test (${{ matrix.version }}, ${{ matrix.os }})
+    name: Pkg.test (${{ matrix.slot }}, ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    # Prerelease Julia may break for reasons outside this package.
-    continue-on-error: ${{ matrix.version == 'pre' }}
+    continue-on-error: ${{ matrix.slot != '1.13' }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        version: ['1.13']
-        os: [ubuntu-latest, windows-latest, xcode-27]
         include:
-          # Latest Julia prerelease (1.14 or later), Ubuntu only.
-          - version: 'pre'
-            os: ubuntu-latest
-    timeout-minutes: 20
+          - { slot: "1.13", version: "1.13", os: ubuntu-latest }
+          - { slot: "1.13", version: "1.13", os: windows-latest }
+          - { slot: "1.13", version: "1.13", os: xcode-27 }
+          # 1.14.0 prereleases (alpha, beta, rc). Does not move to 1.15.
+          - { slot: "1.14-pre", version: "~1.14.0-0", os: ubuntu-latest }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

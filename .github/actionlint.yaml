@@ -1,0 +1,3 @@
+# xcode-27: macOS runner label (see DistSSHQueue.jl).
+self-hosted-runner:
+  labels: [xcode-27]

@@ -1,0 +1,117 @@
+name: CI daily
+
+# Not on pull_request: catches drift in Julia, dependencies and JETLS
+# when no PR ran that day. The PR / main push gate is CI.yml.
+# 1.13 jobs are required for the tracking issue; 1.14-pre and nightly
+# are continue-on-error and left out of it.
+on:
+  workflow_dispatch:
+  # Daily 06:00 JST (UTC 21:00).
+  schedule:
+    - cron: "0 21 * * *"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Pkg.test (${{ matrix.slot }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.slot != '1.13' }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { slot: "1.13", version: "1.13", os: ubuntu-latest }
+          - { slot: "1.13", version: "1.13", os: windows-latest }
+          - { slot: "1.13", version: "1.13", os: xcode-27 }
+          - { slot: "1.14-pre", version: "~1.14.0-0", os: ubuntu-latest }
+          - { slot: "1.14-pre", version: "~1.14.0-0", os: windows-latest }
+          - { slot: "1.14-pre", version: "~1.14.0-0", os: xcode-27 }
+          - { slot: "nightly", version: "nightly", os: ubuntu-latest }
+          - { slot: "nightly", version: "nightly", os: xcode-27 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
+        with:
+          version: ${{ matrix.version }}
+      - uses: julia-actions/cache@9353db09a0f2bbbdec6f41791918c75d37391b36 # v3.5.0
+        with:
+          cache-scratchspaces: false
+          delete-old-caches: false
+      - uses: julia-actions/julia-buildpkg@e3eb439fad4f9aba7da2667e7510e4a46ebc46e1 # v1.7.0
+      - uses: julia-actions/julia-runtest@e89ac6c957d7c4d7e0cb3162f12d8290a008f9d1 # v1.13.0
+
+  jetls:
+    name: JETLS (1.13, ubuntu-latest, x64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Official x86_64 release target, so cached pkgimages load on any
+    # GitHub-hosted x86_64 runner instead of recompiling.
+    env:
+      JULIA_CPU_TARGET: "generic;sandybridge,-xsaveopt,clone_all;haswell,-rdrnd,base(1);x86-64-v4,-rdrnd,base(1)"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: files
+        run: echo "list=$(./.github/jetls-check.sh --print-files)" >> "$GITHUB_OUTPUT"
+      - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
+        with:
+          version: '1.13'
+      - name: Cache key parts
+        id: runner
+        run: |
+          set -euo pipefail
+          ver="$(julia --startup-file=no -e 'print(VERSION)')"
+          tag="$(printf '%s' "$JULIA_CPU_TARGET" | sha256sum | cut -c1-12)"
+          echo "julia=${ver}" >> "$GITHUB_OUTPUT"
+          echo "cputarget=${tag}" >> "$GITHUB_OUTPUT"
+      - uses: julia-actions/cache@9353db09a0f2bbbdec6f41791918c75d37391b36 # v3.5.0
+        with:
+          cache-name: julia-cache;workflow=${{ github.workflow }};job=${{ github.job }};cputarget=${{ steps.runner.outputs.cputarget }};julia=${{ steps.runner.outputs.julia }}
+          cache-scratchspaces: false
+          delete-old-caches: false
+      - name: Instantiate package env
+        run: julia --startup-file=no --project=. -e 'using Pkg; Pkg.instantiate()'
+      - uses: ./.github/actions/jetls-check
+        with:
+          files: ${{ steps.files.outputs.list }}
+
+  notify:
+    needs: [test, jetls]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    name: notify
+    permissions:
+      issues: write
+    steps:
+      - name: Open or close tracking issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FAILED: ${{ contains(join(needs.*.result, ','), 'failure') }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title='CI daily failed'
+          gh label create alert --force --description "Auto: scheduled check failed" --color "ff4d00" --repo "$GITHUB_REPOSITORY" 2>/dev/null || true
+          existing="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label alert --search "in:title $title" --json number --jq '.[0].number // empty')"
+          if [ "$FAILED" = "true" ]; then
+            body="Latest run: $RUN_URL
+
+          Not a PR check. Re-run **CI daily** after a fix."
+            if [ -n "$existing" ]; then
+              gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "$body"
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --label alert --body "$body"
+            fi
+          elif [ -n "$existing" ]; then
+            gh issue close "$existing" --repo "$GITHUB_REPOSITORY" --reason completed --comment "Latest run succeeded: $RUN_URL"
+          fi
