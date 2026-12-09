@@ -1,6 +1,0 @@
-# xcode-27 is a GitHub-hosted runner label (runner-images); actionlint's
-# label catalog may lag the docs.
-paths:
-  .github/workflows/CI.yml:
-    ignore:
-      - 'label "xcode-27" is unknown'
