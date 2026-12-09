@@ -1,6 +1,7 @@
 name: CI
 
-# Pkg.test on Julia 1.13 (Ubuntu, Windows, macOS) and the latest prerelease
+# Runic 1.13.0 (pinned) on every .jl file (src/, test/, demo.jl).
+# Pkg.test on Julia 1.13 (Ubuntu, Windows, macOS) and 1.14-pre
 # (Ubuntu, allowed to fail); JETLS on Ubuntu only.
 # JETLS: the depot (packages/, compiled/) comes from julia-actions/cache;
 # the JETLS app env and shim come from actions/cache in
@@ -20,6 +21,21 @@ permissions:
   contents: read
 
 jobs:
+  runic:
+    name: Runic.jl formatting - Julia 1.13 - ubuntu-latest - x64
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
+        with:
+          version: "1.13"
+      - uses: fredrikekre/runic-action@b4dbd650db5cc684baae27fea45d22daf41693c2 # v1.5.0
+        with:
+          version: "1.13.0"
+
   test:
     name: Pkg.test - Julia ${{ matrix.slot }} - ${{ matrix.os }} - ${{ matrix.arch }}
     runs-on: ${{ matrix.os }}
