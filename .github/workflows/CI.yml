@@ -3,6 +3,7 @@ name: CI
 # Runic 1.13.0 (pinned) on every .jl file (src/, test/, demo.jl).
 # Pkg.test on Julia 1.13 (Ubuntu, Windows, macOS) and 1.14-pre
 # (Ubuntu, allowed to fail); JETLS on Ubuntu only.
+# Pkg.test starts only after Runic and JETLS succeed.
 # JETLS: the depot (packages/, compiled/) comes from julia-actions/cache;
 # the JETLS app env and shim come from actions/cache in
 # .github/actions/jetls-check, keyed on Julia version and the JETLS date pin.
@@ -38,6 +39,8 @@ jobs:
 
   test:
     name: Pkg.test - Julia ${{ matrix.slot }} - ${{ matrix.os }} - ${{ matrix.arch }}
+    # Start only after the cheap checks pass.
+    needs: [runic, jetls]
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.slot != '1.13' }}
     timeout-minutes: 30
