@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   pin:
-    name: pin
+    name: JETLS pin - ubuntu-latest - x64
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
