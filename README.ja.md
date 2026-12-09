@@ -2,10 +2,10 @@
 
 [English](README.md) | [日本語](README.ja.md)
 
-[![CI](https://github.com/yamanori99/GameTCPopulationRD.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/yamanori99/GameTCPopulationRD.jl/actions/workflows/CI.yml)
-[![Julia 1.13+](https://img.shields.io/badge/Julia-1.13+-9558B2?logo=julia&logoColor=white)](https://julialang.org/)
-[![code style: runic](https://img.shields.io/badge/code_style-%E1%9A%B1%E1%9A%A2%E1%9A%BE%E1%9B%81%E1%9A%B2-black)](https://github.com/fredrikekre/Runic.jl)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Test](https://img.shields.io/github/actions/workflow/status/yamanori99/GameTCPopulationRD.jl/CI.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=Test)](https://github.com/yamanori99/GameTCPopulationRD.jl/actions/workflows/CI.yml)
+[![Julia 1.13+](https://img.shields.io/badge/Julia-1.13+-9558B2?style=flat-square&logo=julia&logoColor=white)](https://julialang.org/)
+[![code style: runic](https://img.shields.io/badge/code_style-%E1%9A%B1%E1%9A%A2%E1%9A%BE%E1%9B%81%E1%9A%B2-black?style=flat-square)](https://github.com/fredrikekre/Runic.jl)
+[![License](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 
 GameTCPopulationRD.jl は、2つのタイプ (集団) からなる集団で行われるゲームの、離散時間のレプリケーター・ダイナミクスをシミュレートする。タイプごとに戦略と、同じ集団の相手・他集団の相手との利得を定められる。多数の無作為な初期状態から割合を更新し、各タイプに生き残った戦略を数える。各結果に至った初期状態の割合が、その結果の吸引域の推定となる。
 
@@ -25,10 +25,14 @@ TwoPopulationGame  →  SimulationConfig(initial_state)  →  run_simulation
 
 Julia 1.13 以上が必要 ([インストール手順](docs/install_julia.ja.md))。
 
-```bash
-git clone https://github.com/yamanori99/GameTCPopulationRD.jl.git
-cd GameTCPopulationRD.jl
-julia --project=. -e 'using Pkg; Pkg.instantiate()'
+```julia
+using Pkg; Pkg.add(url = "https://github.com/yamanori99/GameTCPopulationRD.jl", rev = "v1.0.0")
+```
+
+または、Pkg モード (`]` を押す) で次のようにする。
+
+```julia-repl
+pkg> add https://github.com/yamanori99/GameTCPopulationRD.jl#v1.0.0
 ```
 
 ## 基本的な使い方
@@ -54,6 +58,14 @@ result.outcomes  # Dict: (A に残った戦略, B に残った戦略) => 初期�
 4つの利得行列は、行プレイヤーの利得で、順に A 対 A、A 対 B、B 対 B、B 対 A である。初期状態の選び方には、ほかに `SimplexLatticeSweep`、`SimplexLatticeSample`、`ExponentialSource`、`with_constraint` がある。詳しくは各 docstring を参照。
 
 ## デモ
+
+デモを動かすには、リポジトリを clone する。
+
+```bash
+git clone https://github.com/yamanori99/GameTCPopulationRD.jl.git
+cd GameTCPopulationRD.jl
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
+```
 
 ```bash
 julia --project=. demo.jl                                # 同じ集団と他集団、Dirichlet の初期状態
