@@ -2,10 +2,10 @@
 
 [English](README.md) | [日本語](README.ja.md)
 
-[![CI](https://github.com/yamanori99/GameTCPopulationRD.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/yamanori99/GameTCPopulationRD.jl/actions/workflows/CI.yml)
-[![Julia 1.13+](https://img.shields.io/badge/Julia-1.13+-9558B2?logo=julia&logoColor=white)](https://julialang.org/)
-[![code style: runic](https://img.shields.io/badge/code_style-%E1%9A%B1%E1%9A%A2%E1%9A%BE%E1%9B%81%E1%9A%B2-black)](https://github.com/fredrikekre/Runic.jl)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Test](https://img.shields.io/github/actions/workflow/status/yamanori99/GameTCPopulationRD.jl/CI.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=Test)](https://github.com/yamanori99/GameTCPopulationRD.jl/actions/workflows/CI.yml)
+[![Julia 1.13+](https://img.shields.io/badge/Julia-1.13+-9558B2?style=flat-square&logo=julia&logoColor=white)](https://julialang.org/)
+[![code style: runic](https://img.shields.io/badge/code_style-%E1%9A%B1%E1%9A%A2%E1%9A%BE%E1%9B%81%E1%9A%B2-black?style=flat-square)](https://github.com/fredrikekre/Runic.jl)
+[![License](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 
 GameTCPopulationRD.jl simulates the discrete-time replicator dynamics of a game
 played in a population of two types (groups). Each type can have its own
@@ -32,11 +32,35 @@ TwoPopulationGame  →  SimulationConfig(initial_state)  →  run_simulation
 
 Julia 1.13 or later ([install guide](docs/install_julia.md)).
 
-```bash
-git clone https://github.com/yamanori99/GameTCPopulationRD.jl.git
-cd GameTCPopulationRD.jl
-julia --project=. -e 'using Pkg; Pkg.instantiate()'
+Run `julia` in a terminal to start the Julia REPL, then enter at the `julia>` prompt:
+
+```julia-repl
+julia> using Pkg
+
+julia> Pkg.add(url = "https://github.com/yamanori99/GameTCPopulationRD.jl", rev = "v1.0.0")
 ```
+
+Or press `]` at the `julia>` prompt to enter Pkg mode (the prompt changes to `pkg>`), enter the line below, and press Backspace to return:
+
+```julia-repl
+pkg> add https://github.com/yamanori99/GameTCPopulationRD.jl#v1.0.0
+```
+
+Either way, the package goes into the active environment (by default your global environment, `@v1.13`). Check that it loads:
+
+```julia-repl
+julia> using GameTCPopulationRD
+```
+
+To keep the version fixed for one piece of work (for example, to reproduce results), install it into a project environment instead. Start `julia` in your working folder, enter Pkg mode, and activate that folder before adding:
+
+```julia-repl
+pkg> activate .
+
+pkg> add https://github.com/yamanori99/GameTCPopulationRD.jl#v1.0.0
+```
+
+This writes `Project.toml` and `Manifest.toml` in the folder. Next time, start Julia there with `julia --project=.` to use the same versions.
 
 ## Basic use
 
@@ -64,6 +88,14 @@ B vs B and B vs A. Other ways to choose starting points are
 `with_constraint`; see their docstrings.
 
 ## Demo
+
+The demo needs a clone of the repository:
+
+```bash
+git clone https://github.com/yamanori99/GameTCPopulationRD.jl.git
+cd GameTCPopulationRD.jl
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
+```
 
 ```bash
 julia --project=. demo.jl                                # in-group and out-group, Dirichlet starts
