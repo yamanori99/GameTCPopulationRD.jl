@@ -1,0 +1,36 @@
+version: 2
+updates:
+  # Actions are pinned by commit SHA; Dependabot bumps the SHA and the
+  # version comment together. Covers the workflows and the local
+  # composite action in .github/actions/.
+  - package-ecosystem: github-actions
+    directories:
+      - "/"
+      - "/.github/actions/*"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  # [compat] for third-party deps (Distributions, ProgressMeter).
+  # Stdlibs are ignored: their versions follow Julia itself. The Julia
+  # updater may append `< 0.0.1` (for the pre-1.10 Pkg.test sandbox);
+  # this package needs Julia 1.13, so drop that clause if it appears.
+  # Add any new stdlib in [deps] or [extras] to the ignore list below.
+  - package-ecosystem: julia
+    directories:
+      - "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    ignore:
+      - dependency-name: LinearAlgebra
+      - dependency-name: Random
+      - dependency-name: Test
