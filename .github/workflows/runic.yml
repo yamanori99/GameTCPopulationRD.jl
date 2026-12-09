@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   runic:
-    name: Runic
+    name: Runic.jl formatting - Julia 1.13 - ubuntu-latest - x64
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
