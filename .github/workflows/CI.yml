@@ -1,0 +1,78 @@
+name: CI
+
+# Pkg.test on Julia 1.13 (Ubuntu, Windows, macOS); JETLS on Ubuntu only.
+# JETLS: the depot (packages/, compiled/) comes from julia-actions/cache;
+# the JETLS app env and shim come from actions/cache in
+# .github/actions/jetls-check, keyed on Julia version and the JETLS date pin.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ startsWith(github.ref, 'refs/pull/') }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Pkg.test (1.13, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
+        with:
+          version: '1.13'
+      - uses: julia-actions/cache@9353db09a0f2bbbdec6f41791918c75d37391b36 # v3.5.0
+        with:
+          cache-scratchspaces: false
+          delete-old-caches: false
+      - uses: julia-actions/julia-buildpkg@e3eb439fad4f9aba7da2667e7510e4a46ebc46e1 # v1.7.0
+      - uses: julia-actions/julia-runtest@e89ac6c957d7c4d7e0cb3162f12d8290a008f9d1 # v1.13.0
+
+  jetls:
+    name: JETLS (1.13, ubuntu-latest, x64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Official x86_64 release target, so cached pkgimages load on any
+    # GitHub-hosted x86_64 runner instead of recompiling.
+    env:
+      JULIA_CPU_TARGET: "generic;sandybridge,-xsaveopt,clone_all;haswell,-rdrnd,base(1);x86-64-v4,-rdrnd,base(1)"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: files
+        run: echo "list=$(./.github/jetls-check.sh --print-files)" >> "$GITHUB_OUTPUT"
+      - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
+        with:
+          version: '1.13'
+      - name: Cache key parts
+        id: runner
+        run: |
+          set -euo pipefail
+          ver="$(julia --startup-file=no -e 'print(VERSION)')"
+          tag="$(printf '%s' "$JULIA_CPU_TARGET" | sha256sum | cut -c1-12)"
+          echo "julia=${ver}" >> "$GITHUB_OUTPUT"
+          echo "cputarget=${tag}" >> "$GITHUB_OUTPUT"
+      - uses: julia-actions/cache@9353db09a0f2bbbdec6f41791918c75d37391b36 # v3.5.0
+        with:
+          cache-name: julia-cache;workflow=${{ github.workflow }};job=${{ github.job }};cputarget=${{ steps.runner.outputs.cputarget }};julia=${{ steps.runner.outputs.julia }}
+          cache-scratchspaces: false
+          delete-old-caches: false
+      - name: Instantiate package env
+        run: julia --startup-file=no --project=. -e 'using Pkg; Pkg.instantiate()'
+      - uses: ./.github/actions/jetls-check
+        with:
+          files: ${{ steps.files.outputs.list }}

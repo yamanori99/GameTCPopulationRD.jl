@@ -1,0 +1,32 @@
+# Julia
+*.jl.cov
+*.jl.*.cov
+*.jl.mem
+deps/deps.jl
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# legacy locations (safe to delete locally)
+results_demo/
+
+# JuliaC / PackageCompiler bundle output (local experiments)
+/build/
+
+# simulation outputs
+data/
+
+# no Manifest for a library package
+Manifest.toml
