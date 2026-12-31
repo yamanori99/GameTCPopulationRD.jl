@@ -24,8 +24,6 @@ include("dynamics.jl")
 include("initial_state_sources.jl")
 include("simulation.jl")
 
-const VERSION = Base.pkgversion(@__MODULE__)
-
 export
     DirichletSource, ExponentialSource, InitialStateSource, Outcome, RejectionSource,
     SimplexLatticeSample, SimplexLatticeSource, SimplexLatticeSweep,
